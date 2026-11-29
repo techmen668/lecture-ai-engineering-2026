@@ -130,3 +130,39 @@ def search_graph(query: str) -> str:
         return json.dumps({"error": str(e)}, ensure_ascii=False)
     except APIError as e:
         return json.dumps({"error": api_error_message(e.code)}, ensure_ascii=False)
+
+
+def make_quiz(lecture: int) -> str:
+    """指定した回の確認問題を出すときに使う。
+    その回の用語を1つ選び、問題と答えを返す。
+    """
+    terms = [term for term in load_glossary() if term["lecture"] == lecture]
+    if not terms:
+        return f"第{lecture}回の用語が用語集に見つかりません。"
+
+    term = random.choice(terms)
+    return json.dumps(
+        {
+            "question": f"「{term['term']}」の意味は？",
+            "answer": term["definition"],
+        },
+        ensure_ascii=False,
+    )
+
+
+# 20261108 宿題（実装）で追加
+def save_learning_log(content: str) -> str:
+    """学習内容を learning_log/ に保存する。保存を頼まれたときに使う。
+
+    このツールは保存前に利用者の承認が必要なため、
+    エージェントには requires_approval=True で登録する。
+    """
+    if not content.strip():
+        raise ValueError("学習ログの内容が空です。")
+
+    LEARNING_LOG_DIR.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    path = LEARNING_LOG_DIR / f"{timestamp}.md"
+    with path.open("x", encoding="utf-8") as f:
+        f.write(content.rstrip() + "\n")
+    return f"学習ログを保存しました: {path.relative_to(LEARNING_LOG_DIR.parent)}"
