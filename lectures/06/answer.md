@@ -61,14 +61,12 @@
     /___.___\
     /    |    \    observability: off — see every model and tool call live, with cost
   /      |      \    set it up free with Logfire and a GitHub login: https://pydantic.dev/ai-setup.md
-  `---.._|_..---'    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel
-
-　goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1
+  `---.._|_..---'    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel　goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1
   
   モデルに見えているツール: 8 個
 　(略)
 
-  [glossary_get_lecture_summary]指定した回（1始まりの整数）の講義の要点を返す。「第3回では何を学ぶ？」のように、回の内容や関係を聞かれたときに使う。引数: {"lecture": {"title": "Lecture", "type": "integer"}}
+  [glossary_get_lecture_summary]指定した回（1始まりの整数）の講義の要点を返す「第3回では何を学ぶ？」のように、回の内容や関係を聞かれたときに使う。引数: {"lecture": {"title": "Lecture", "type": "integer"}}
 
 4. 「第2回では何を学びますか？」と質問し、書き足したツールが呼ばれることを確認
 
@@ -85,25 +83,26 @@
     /    |    \    observability: off — see every model and tool call live, with cost
   /      |      \    set it up free with Logfire and a GitHub login: https://pydantic.dev/ai-setup.md
   `---.._|_..---'    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel　goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1第2回では**「ファインチューニングとLoRA」**について学びます。
-  ### 主な学習内容
-  1. **事前学習とファインチューニングの違い**
-    - ファインチューニングが向く場面（出力形式や口調、特定タスクの振る舞いの制御）と、向かない場面（新しい事実の追加など）の理解。
-  2. **SFT（教師あり微調整）**
-    - 入力と出力のペアデータを使った学習の考え方とデータの重要性。
-  3. **PEFTとLoRA（Low-Rank Adaptation）**
-    - 全パラメータではなく小さな低ランク行列だけを学習させることで、必要なGPUメモリや保存容量を大幅に削減する仕組み。
-    - 主なハイパーパラメータ（ランク $r$、学習率、エポック数）やQLoRAとの違い。
-  4. **演習**
-    - Google Colab上で小さなモデルをLoRAで学習させ、出力形式の遵守率などを学習前後で比較する体験。
-  ---
-  関連する回：第2回
-  --- trace ---
-  [tool call]   glossary_get_lecture_summary({'lecture': 2})
-  [tool return] glossary_get_lecture_summary -> # 第2回 ファインチューニングとLoRA
-  ## この回のねらい
-  - 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
-  - LoRAの考え方を理解し、Google Colab上で小さなモデルを…
-  [usage] 入力 5,938 tokens / 出力 253 tokens / モデル応答 2 回
+  
+主な学習内容
+1. **事前学習とファインチューニングの違い**
+- ファインチューニングが向く場面（出力形式や口調、特定タスクの振る舞いの制御）と、向かない場面（新しい事実の追加など）の理解。
+2. **SFT（教師あり微調整）**
+- 入力と出力のペアデータを使った学習の考え方とデータの重要性。
+3. **PEFTとLoRA（Low-Rank Adaptation）**
+- 全パラメータではなく小さな低ランク行列だけを学習させることで、必要なGPUメモリや保存容量を大幅に削減する仕組み。
+- 主なハイパーパラメータ（ランク $r$、学習率、エポック数）やQLoRAとの違い。
+4. **演習**
+- Google Colab上で小さなモデルをLoRAで学習させ、出力形式の遵守率などを学習前後で比較する体験。
+---
+関連する回：第2回
+--- trace ---
+[tool call]   glossary_get_lecture_summary({'lecture': 2})
+[tool return] glossary_get_lecture_summary -> # 第2回 ファインチューニングとLoRA
+この回のねらい
+- 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
+- LoRAの考え方を理解し、Google Colab上で小さなモデルを…
+[usage] 入力 5,938 tokens / 出力 253 tokens / モデル応答 2 回
 
 
 5. `uv run pytest -q` を実行し、テストがすべて通ることを確認します
