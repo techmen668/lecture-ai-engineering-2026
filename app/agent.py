@@ -80,7 +80,7 @@ FULL_CONTEXT_PROMPT = "<資料>\n{materials}\n</資料>\n\n質問: {question}"
 
 
 # モデルは実行時に渡す（テストではAPIを呼ばない TestModel に差し替えるため）
-agent = Agent(instructions=INSTRUCTIONS)
+agent = Agent(instructions=INSTRUCTIONS, output_type=[str, DeferredToolRequests])
 agent.tool_plain(tools.search_materials)
 
 # TODO(第3回 演習): tools.py に make_quiz を作り、ここで登録しよう
@@ -221,6 +221,22 @@ def main() -> None:
                 )
             else:
                 result = target.run_sync(args.question, model=build_model())
+            if isinstance(result.output, DeferredToolRequests):
+                deferred_tool_results = DeferredToolResults()
+                for approval in result.output.approvals:
+                    print(
+                        f"\n保存内容の確認 [{approval.tool_name}]: "
+                        f"{approval.args}"
+                    )
+                    approved = input("この学習ログを保存しますか？ [y/N]: ")
+                    deferred_tool_results.approvals[approval.tool_call_id] = (
+                        approved.strip().lower() in {"y", "yes"}
+                    )
+                result = target.run_sync(
+                    message_history=result.all_messages(),
+                    deferred_tool_results=deferred_tool_results,
+                    model=build_model(),
+                )
         except ModelHTTPError as e:
             print(api_error_message(e.status_code, str(e.body)[:200]))
             raise SystemExit(1)
