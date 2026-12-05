@@ -84,9 +84,113 @@
 
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
+
+基礎編
+
+1.Terraform の作業ディレクトリへ移動し、モデル ID を確認
+
+cd simplechat/terraform
+
+
+
+
+2.動作ログを取る
+ブラウザーでログインし、チャットに質問を送ってから、ターミナルで実行。
+
+aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m \
+  --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+
+3.ログインなしで API を呼び、公開範囲を確認
+
+curl -i -X POST "$(terraform output -raw chat_api_endpoint)" \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"hello","conversationHistory":[]}'
+
+演習と同様に 401 になるか確認。画面・API・サインアップを誰が使えるかも整理する。
+
+4.Terraform のリソース一覧を確認
+
+terraform state list
+
+一覧を、アプリの構成表の役割（CloudFront、S3、Cognito、API Gateway、Lambda、Bedrock、CloudWatch Logs など）に対応づける。
+
+5.推論の月額を試算
+
+月の質問数を仮定し、ログのトークン数とモデルの入力・出力単価から計算する。
+
+月額 = 質問数 ×（入力トークン数 × 入力単価 + 出力トークン数 × 出力単価）
+
+料金ページで単価の単位を確認して計算し、利用量の前提も残す。ほかの AWS サービス料金や無料利用枠は、推論料金とは分けて確認。
+
+6.answer.md の「宿題」欄に記録
+
+動作・公開範囲・構成・月額試算のほか、AI を使った箇所と自分で確かめた範囲、気づきや疑問を記載。アカウント ID、メールアドレス、画面の URL は記載しない。
+
+
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+
+| 記録すること | 内容 |
+|---|---|
+| 動作 | 時刻・・・　使ったモデル・・・us.amazon.nova-lite-v1:0　トークン数・・・入力 10、出力 57（合計 67）　実行時間・・・2739.53 ms（約 2.74 秒） |
+| 公開範囲 | HTTP/2 401 と表示された。 画面は URL から開けるが、利用できるのは allowed_emails に登録された利用者のみ。サインアップは無効。未ログインでの API 呼び出しは 401 となり、チャットは利用できない。|
+| 構成 | 「演習で作るアプリ」の表の役割が、どのリソースにあたるかterraform state list` で一覧を表示  
+
+data.archive_file.chat_lambda
+data.aws_caller_identity.current
+data.aws_cloudfront_cache_policy.caching_optimized
+data.aws_cloudfront_response_headers_policy.security_headers
+data.aws_iam_policy_document.chat_lambda_bedrock
+data.aws_iam_policy_document.lambda_assume_role
+data.aws_iam_policy_document.website_bucket
+data.aws_region.current
+aws_api_gateway_authorizer.cognito
+aws_api_gateway_deployment.chatbot
+aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+aws_api_gateway_integration.chat_post
+aws_api_gateway_integration.options["chat"]
+aws_api_gateway_integration.options["root"]
+aws_api_gateway_integration_response.options["chat"]
+aws_api_gateway_integration_response.options["root"]
+aws_api_gateway_method.chat_post
+aws_api_gateway_method.options["chat"]
+aws_api_gateway_method.options["root"]
+aws_api_gateway_method_response.options["chat"]
+aws_api_gateway_method_response.options["root"]
+aws_api_gateway_resource.chat
+aws_api_gateway_rest_api.chatbot
+aws_api_gateway_stage.prod
+aws_cloudfront_distribution.website
+aws_cloudfront_origin_access_control.website
+aws_cloudwatch_log_group.chat_lambda
+aws_cognito_user.allowed[0]
+aws_cognito_user_pool.chatbot
+aws_cognito_user_pool_client.chatbot
+aws_iam_role.chat_lambda
+aws_iam_role_policy.chat_lambda_bedrock
+aws_iam_role_policy_attachment.chat_lambda_basic
+aws_lambda_function.chat
+aws_lambda_permission.api_gateway
+aws_s3_bucket.website
+aws_s3_bucket_cors_configuration.website
+aws_s3_bucket_policy.website
+aws_s3_bucket_public_access_block.website
+aws_s3_object.config_js
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+aws_s3_object.index_html  |
+| 月額試算 |1.1 か月の質問数を仮定　月間質問数の仮定： 在庫管理アプリのFAQチャット機能をローンチ初期に利用者10人が使い、1人あたり1日2回、月20日利用すると想定する。　10人 × 2回／日 × 20日 = 月400回
+2. 1 回あたりの入力・出力のトークン数・・・{"inputTokens": 10, "outputTokens": 57, "totalTokens": 67, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}　STEP 5 のログの `usage` で確認
+3. 使ったモデル（`terraform output model_id`）の入力・出力の単価・・・input tokens 0.06 USD （Price per 1M） output tokens 0.24USD （Price per 1M）
+4. 推論の月額 = 質問数 400 ×（入力トークン数　10 × 入力単価 0.06USD＋ 出力トークン数 67 × 出力単価 0.24USD）/100万（トークン単価の統一）で計算。0.0.006672USDとなり、日本円で0.107223￥
+
+Lambda・API Gateway・CloudFront・S3・CloudWatch Logs にも、利用量に応じた料金がかかります。無料利用枠を引く前の金額で計算し、無料利用枠の条件は別に確かめます。 |
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+
+ログの確認箇所、段階別に何をやるかを確かめる部分でAIツールを使った。
+
+- 気づき・疑問：　計算を進める中で、AWSの料金サイトではper 1M tokensとあり、百万トークン当たりという前提があるのを見逃していた。10人の利用でも100万円以上するのか？と衝撃を受けたが、単位の統一は気を付けないと実際の仕事でも大きな見積もりミスになりうるなと感じた。トークン数は今回は最初に質問した記録から引っ張っているが、続けて質問や複数回の質問によっても変化があるのかどうかは気になる。
 
 ### 実装 の記録
 
