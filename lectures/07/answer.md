@@ -4,23 +4,79 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
+
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
 ```text
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：cloudfront_distribution_id = "EBPJ5Q63DTNO6"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
+2026-12-02T06:40:58.474000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b Using model: us.amazon.nova-lite-v1:0
+2026-12-02T06:40:59.493000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b Bedrock response: {"output": {"message": {"content": [{"text": "申し訳ありませんが、私はリアルタイムの情報にアクセスできないため、今日の日付を知ることはできません。具体的な日付を知りたい場合は、カレンダーやスマートフォンなどのデバイスをご確認ください。何か他にお手伝いできることはありますか？"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 10, "outputTokens": 57, "totalTokens": 67, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T06:40:59.515000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b REPORT RequestId: d980a5ec-d745-4aa8-ad75-6c5817f93582    Duration: 2739.53 ms    Billed Duration: 3012 msMemory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 271.97 ms
+2026-12-02T06:41:18.373000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b Using model: us.amazon.nova-lite-v1:0
+2026-12-02T06:41:19.041000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b Bedrock response: {"output": {"message": {"content": [{"text": "スペインの首都はマドリードです。マドリードはスペインの中央に位置し、政治、経済、文化の中心地として機能しています。マドリードには多くの歴史的建造物や美術館があり、観光客に人気のある都市です。何か他にお手伝いできることはありますか？"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 80, "outputTokens": 69, "totalTokens": 149, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T06:41:19.055000+00:00 2026/12/02/[$LATEST]0be554854cf644d58177c492439e1f8b REPORT RequestId: a0de265c-0f05-448b-bf9d-dd41ab43c213    Duration: 681.69 ms     Billed Duration: 682 msMemory Size: 128 MB      Max Memory Used: 90 MB
+
 ```text
 
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：現状今日の日付というタイムリーな内容を質問した際には正確に回答することができなかった。こうした質問にも正確に回答できるようになるにはどんな仕組みを入れればよいのか気になっている。
 
 ## 宿題
 
@@ -28,9 +84,113 @@
 
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
+
+基礎編
+
+1.Terraform の作業ディレクトリへ移動し、モデル ID を確認
+
+cd simplechat/terraform
+
+
+
+
+2.動作ログを取る
+ブラウザーでログインし、チャットに質問を送ってから、ターミナルで実行。
+
+aws logs tail "/aws/lambda/$(terraform output -raw chat_lambda_function_name)" --since 10m \
+  --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
+
+3.ログインなしで API を呼び、公開範囲を確認
+
+curl -i -X POST "$(terraform output -raw chat_api_endpoint)" \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"hello","conversationHistory":[]}'
+
+演習と同様に 401 になるか確認。画面・API・サインアップを誰が使えるかも整理する。
+
+4.Terraform のリソース一覧を確認
+
+terraform state list
+
+一覧を、アプリの構成表の役割（CloudFront、S3、Cognito、API Gateway、Lambda、Bedrock、CloudWatch Logs など）に対応づける。
+
+5.推論の月額を試算
+
+月の質問数を仮定し、ログのトークン数とモデルの入力・出力単価から計算する。
+
+月額 = 質問数 ×（入力トークン数 × 入力単価 + 出力トークン数 × 出力単価）
+
+料金ページで単価の単位を確認して計算し、利用量の前提も残す。ほかの AWS サービス料金や無料利用枠は、推論料金とは分けて確認。
+
+6.answer.md の「宿題」欄に記録
+
+動作・公開範囲・構成・月額試算のほか、AI を使った箇所と自分で確かめた範囲、気づきや疑問を記載。アカウント ID、メールアドレス、画面の URL は記載しない。
+
+
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+
+| 記録すること | 内容 |
+|---|---|
+| 動作 | 時刻・・・　使ったモデル・・・us.amazon.nova-lite-v1:0　トークン数・・・入力 10、出力 57（合計 67）　実行時間・・・2739.53 ms（約 2.74 秒） |
+| 公開範囲 | HTTP/2 401 と表示された。 画面は URL から開けるが、利用できるのは allowed_emails に登録された利用者のみ。サインアップは無効。未ログインでの API 呼び出しは 401 となり、チャットは利用できない。|
+| 構成 | 「演習で作るアプリ」の表の役割が、どのリソースにあたるかterraform state list` で一覧を表示  
+
+data.archive_file.chat_lambda
+data.aws_caller_identity.current
+data.aws_cloudfront_cache_policy.caching_optimized
+data.aws_cloudfront_response_headers_policy.security_headers
+data.aws_iam_policy_document.chat_lambda_bedrock
+data.aws_iam_policy_document.lambda_assume_role
+data.aws_iam_policy_document.website_bucket
+data.aws_region.current
+aws_api_gateway_authorizer.cognito
+aws_api_gateway_deployment.chatbot
+aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+aws_api_gateway_integration.chat_post
+aws_api_gateway_integration.options["chat"]
+aws_api_gateway_integration.options["root"]
+aws_api_gateway_integration_response.options["chat"]
+aws_api_gateway_integration_response.options["root"]
+aws_api_gateway_method.chat_post
+aws_api_gateway_method.options["chat"]
+aws_api_gateway_method.options["root"]
+aws_api_gateway_method_response.options["chat"]
+aws_api_gateway_method_response.options["root"]
+aws_api_gateway_resource.chat
+aws_api_gateway_rest_api.chatbot
+aws_api_gateway_stage.prod
+aws_cloudfront_distribution.website
+aws_cloudfront_origin_access_control.website
+aws_cloudwatch_log_group.chat_lambda
+aws_cognito_user.allowed[0]
+aws_cognito_user_pool.chatbot
+aws_cognito_user_pool_client.chatbot
+aws_iam_role.chat_lambda
+aws_iam_role_policy.chat_lambda_bedrock
+aws_iam_role_policy_attachment.chat_lambda_basic
+aws_lambda_function.chat
+aws_lambda_permission.api_gateway
+aws_s3_bucket.website
+aws_s3_bucket_cors_configuration.website
+aws_s3_bucket_policy.website
+aws_s3_bucket_public_access_block.website
+aws_s3_object.config_js
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+aws_s3_object.index_html  |
+| 月額試算 |1.1 か月の質問数を仮定　月間質問数の仮定： 在庫管理アプリのFAQチャット機能をローンチ初期に利用者10人が使い、1人あたり1日2回、月20日利用すると想定する。　10人 × 2回／日 × 20日 = 月400回
+2. 1 回あたりの入力・出力のトークン数・・・{"inputTokens": 10, "outputTokens": 57, "totalTokens": 67, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}　STEP 5 のログの `usage` で確認
+3. 使ったモデル（`terraform output model_id`）の入力・出力の単価・・・input tokens 0.06 USD （Price per 1M） output tokens 0.24USD （Price per 1M）
+4. 推論の月額 = 質問数 400 ×（入力トークン数　10 × 入力単価 0.06USD＋ 出力トークン数 67 × 出力単価 0.24USD）/100万（トークン単価の統一）で計算。0.0.006672USDとなり、日本円で0.107223￥
+
+Lambda・API Gateway・CloudFront・S3・CloudWatch Logs にも、利用量に応じた料金がかかります。無料利用枠を引く前の金額で計算し、無料利用枠の条件は別に確かめます。 |
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+
+ログの確認箇所、段階別に何をやるかを確かめる部分でAIツールを使った。
+
+- 気づき・疑問：　計算を進める中で、AWSの料金サイトではper 1M tokensとあり、百万トークン当たりという前提があるのを見逃していた。10人の利用でも100万円以上するのか？と衝撃を受けたが、単位の統一は気を付けないと実際の仕事でも大きな見積もりミスになりうるなと感じた。トークン数は今回は最初に質問した記録から引っ張っているが、続けて質問や複数回の質問によっても変化があるのかどうかは気になる。
 
 ### 実装 の記録
 
