@@ -131,7 +131,7 @@ terraform state list
 
 | 記録すること | 内容 |
 |---|---|
-| 動作 | 時刻・・・　使ったモデル・・・us.amazon.nova-lite-v1:0　トークン数・・・入力 10、出力 57（合計 67）　実行時間・・・2739.53 ms（約 2.74 秒） |
+| 動作 | 時刻・・・2026-12-02T06:40:59.493000+00:00　使ったモデル・・・us.amazon.nova-lite-v1:0　トークン数・・・入力 10、出力 57（合計 67）　実行時間・・・2739.53 ms（約 2.74 秒） |
 | 公開範囲 | HTTP/2 401 と表示された。 画面は URL から開けるが、利用できるのは allowed_emails に登録された利用者のみ。サインアップは無効。未ログインでの API 呼び出しは 401 となり、チャットは利用できない。|
 | 構成 | 「演習で作るアプリ」の表の役割が、どのリソースにあたるかterraform state list` で一覧を表示  
 
@@ -196,10 +196,29 @@ Lambda・API Gateway・CloudFront・S3・CloudWatch Logs にも、利用量に�
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
+- 変更したところと理由：terraform.tfvarsのterraform.model_id = "us.amazon.nova-micro-v1:0"に変更。
+- plan の差分（最後の行と、変わるリソース）：最後の行：Plan: 0 to add, 1 to change, 0 to destroy.　変わるリソース： aws_lambda_function.chat（in-place）。環境変数 MODEL_ID が us.amazon.nova-lite-v1:0 から us.amazon.nova-micro-v1:0 に変更。
 - 変更の前後の結果（同じ質問での違い）：
+
+今回のログから、**Nova Micro への切り替えが反映され、質問が処理された**と確認できます。変更前の Nova Lite のログと比べると、次のようになります。
+
+| 確認項目 | 変更前：Nova Lite | 変更後：Nova Micro |
+|---|---:|---:|
+| モデル | `us.amazon.nova-lite-v1:0` | `us.amazon.nova-micro-v1:0` |
+| 入力トークン | 10 | 10 |
+| 出力トークン | 57 | 92 |
+| 合計トークン | 67 | 102 |
+| Lambda の `Duration` | 2739.53 ms | 2650.87 ms |
+| 応答 | リアルタイムの日付は分からない旨 | 同様に分からない旨。やや詳しい説明 |
+
+今回の応答は前より長く、出力トークンが増えている。実行時間は今回のほうが少し短いが、1回ずつの測定では実行環境などの影響もあるため、速さの差がモデル変更によるものとは断定できない。また、どちらもリアルタイム情報には答えられていない。モデル変更だけではリアルタイム情報を取得できるようにはならなかった。
+
 - 戻し方と、戻した結果：
+
+戻し方： terraform.tfvars の model_id を us.amazon.nova-lite-v1:0 に戻した。plan で aws_lambda_function.chat の in-place 更新（MODEL_ID の変更）のみであることを確認し、apply した。
+
+戻した結果： 同じ質問をチャットに送り、ログの Using model: が us.amazon.nova-lite-v1:0 に戻ったことを確認した。ログでは入力100トークン、出力72トークン（合計172）、Lambda の Duration は2829.08 ms（約2.83秒）。応答は、リアルタイムの情報は提供できず、端末のカレンダーや時計を確認するよう案内する内容だった。
+
 
 ### 発展1 の記録
 
