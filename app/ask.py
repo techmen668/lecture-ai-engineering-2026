@@ -22,7 +22,7 @@ from app.config import MODEL, api_error_message, get_api_key
 
 # 講座に固有の質問。正しい答えは data/glossary.json の homework-levels にある
 DEFAULT_QUESTION = "AIE2026の講座の宿題にある「3レベル」とは何ですか？"
-TEMPERATURE = 0.7
+TEMPERATURE = 0.2
 
 
 def ask(question: str) -> str:
