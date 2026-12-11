@@ -224,12 +224,12 @@ Lambda・API Gateway・CloudFront・S3・CloudWatch Logs にも、利用量に�
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：Google Gemini API、`gemini-3.5-flash-lite`
+- API の仕様（認証・リクエストとレスポンスの形）：`generateContent` に POST し、`x-goog-api-key` ヘッダーで認証。会話は `contents` の `role`（`user` / `model`）と `parts` の `text` で送り、生成設定は `generationConfig` に指定した。回答は `candidates[0].content.parts[0].text`、利用量は `usageMetadata` から確認した。
+- API キーの渡し方：Codespaces の `GEMINI_API_KEY` を AWS Secrets Manager の `simplechat/gemini-api-key` に保存。Terraform ではシークレットの ARN のみを Lambda に渡し、Lambda 実行ロールには対象シークレットへの `secretsmanager:GetSecretValue` のみを許可した。キーの値は Terraform や Git に含めていない。
+- 観測した失敗と、その原因・修正の根拠：API 呼び出しの失敗はなかった。リアルタイムの日付を尋ねたところ、Gemini は現在の日付・時刻を確認できないと回答した。
+- 動作の結果（Lambda のログなど）：切り替え時の plan は `1 to add, 1 to change, 1 to destroy`。Gemini 用のシークレット読み取り権限を追加し、Lambda を更新、Bedrock 用権限を削除した。apply は `1 added, 1 changed, 1 destroyed` で完了。ログで `Using model: gemini-3.5-flash-lite` を確認。`usageMetadata` は入力10、出力41、合計51トークン。Lambda の `Duration` は3148.98 ms（約3.15秒）。
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：未実施。教材の「発展1を終えたら元に戻す」の手順で Nova Lite に戻し、plan と動作を確認してから記録する。
 
 ### 発展2 の記録
 
