@@ -160,6 +160,144 @@ STEP3
 ## 宿題
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
+- 取り組んだレベル：基礎 
+
+
+
+
+
+
+- やったこと：
+
+1. 予備のモデルで、ゲートを 3 回まわした。
+
+```bash
+AIE_MODEL=gemini-3.1-flash-lite uv run --with mlflow==3.18.0 python -m app.gate --repeat 3 --name 予備モデル
+```
+
+2. 「ベースラインから変わったもの」に `モデル` と出ることを確かめた。
+3. `[集計]` の値とベースラインを比較。MLflow の画面でも、ベースラインの条件の run（STEP 1 の run）と比較。
+4. 切り替え先として使えるかを判断し、理由を記載。
+
+
+
+
+
+
+
+
+- 結果：
+
+1.
+
+@techmen668 ➜ /workspaces/lecture-ai-engineering-2026 (lec08) $ AIE_MODEL=gemini-3.1-flash-lite uv run --with mlflow==3.18.0 python -m app.gate --repeat 3 --name 予備モデル
+Installed 89 packages in 1m 18s
+[条件] モデル gemini-3.1-flash-lite ／ 指示 fa2ed182b0d1 ／ 評価セット data/eval/lec08_regression.jsonl v1 ／ コミット 4407854
+[段階0] テストを実行します（LLM を呼びません）
+  30 passed in 7.28s
+  ベースラインから変わったもの: モデル、指示、行動（ツール）（答えが変わりうるので、段階1で測る必要があります）
+[段階1] 退行ケース 3 件で回答を作り、ルールで判定します（LLM を呼びます）
+  --- 1 回目 ---
+  lec01-5steps   出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・3.5 秒）
+  lec02-lora     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.5 秒）
+  lec03-loop     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.3 秒）
+  --- 2 回目 ---
+  lec01-5steps   出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.1 秒）
+  lec02-lora     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.6 秒）
+  lec03-loop     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.9 秒）
+  --- 3 回目 ---
+  lec01-5steps   出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.6 秒）
+  lec02-lora     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.6 秒）
+  レート制限に達しました。1分ほど待ってから再実行してください。（30 秒待って再実行します）
+  レート制限に達しました。1分ほど待ってから再実行してください。（30 秒待って再実行します）
+  lec03-loop     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  → 合格（モデル応答 2 回・2.4 秒）
+[集計]
+  退行ケースの合格率: 1.00 ± 0.00（ベースライン 1.00 ± 0.00）
+  出典付与率: 1.00 ± 0.00（ベースライン 1.00 ± 0.00）
+  検索エラーの割合: 0.00（ベースライン 0.00）
+  1回の質問のモデル応答: 2.00（ベースライン 2.33）
+  1回の質問の時間: 平均 2.6 秒・中央値 2.6 秒・最大 3.5 秒（ベースライン 平均 2.6 秒）
+[判定] 合格：退行ケースはすべて合格しました
+[run] MLflow に記録しました（experiment: lec08-gate ／ run: 予備モデル）
+  画面で見るには、別のターミナルで次を実行します:
+  uv run --with mlflow==3.18.0 mlflow server --backend-store-uri sqlite:///.cache/mlflow/mlflow.db --port 5000
+2026/12/13 11:25:07 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...
+
+
+| 値 | 見るところ |
+|---|---|
+| 品質 | 退行ケースの合格率・・・1.0,付与率・・・1.00|
+| 速さ | `latency_sec`・・・ 2.6 秒、`latency_sec_median`・・・2.6 秒、`latency_sec_max`・・・ 3.5 秒|
+| 使う量 | `requests_per_question`・・・2、`input_tokens`・・・24754、`output_tokens` ・・・1891|
+| 版 | `model_version`（API が返した版付きのモデル名）・・・ gemini-3.1-flash-lite |
+
+- API でのモデルの呼び出しに、何十秒もかかることがあります。1 件だけ極端に遅いと、平均は大きく引っ張られます。平均だけで判断せず、中央値と最大値も見ます
+- レート制限は、モデルごとに数えられます。予備のモデルに切り替えると、元のモデルの上限とは別に使えます
+- 3 回まわすと、9 回質問します。途中でレート制限に達したときは、ゲートが自動で待ってから続けます
+
+
+2.
+
+ベースラインから変わったもの・・・モデル、指示、行動（ツール）と表示。`モデル` と出ることを確認できた。
+
+
+
+3. `[集計]` の値とベースラインを比較。MLflow の画面でも、ベースラインの条件の run（STEP 1 の run）と比較。
+
+  退行ケースの合格率: 1.00 ± 0.00（ベースライン 1.00 ± 0.00）
+  出典付与率: 1.00 ± 0.00（ベースライン 1.00 ± 0.00）
+  検索エラーの割合: 0.00（ベースライン 0.00）
+  1回の質問のモデル応答: 2.00（ベースライン 2.33）
+  1回の質問の時間: 平均 2.6 秒・中央値 2.6 秒・最大 3.5 秒（ベースライン 平均 2.6 秒）
+
+
+| Metric|Value_homework1 |Value_STEP1|
+|---|---:|---:|
+|pass_rate|1|1|
+|citation_rate|1|1|
+|expected_lecture_rate|1|1|
+|search_error_rate|0|0|
+|requests_per_question|2|2|
+|searches_per_question|1|1|
+|ratency_sec|2.6055555555555556|4.273333333333333|
+|latency_sec_median|2.57|2.8|
+|latency_sec_max|3.52|7.35|
+|input_tokens|24754|8269|
+|output_tokens|1891|636|
+|cost_usd |0.009025|0.0040707|
+|pass_rate_std |0| |
+|citation_rate_std |0| |
+|model| gemini-3.1-flash-lite|gemini-3.5-flash-lite|
+|instructions_sha| fa2ed182b0d1|
+fa2ed182b0d1|
+|tools_sha| 03f13ee9fb3e|03f13ee9fb3e|
+|index_sha| 600d7a3633d8|600d7a3633d8|
+|embedding_model| gemini-embedding-001 (768次元)|
+gemini-embedding-001 (768次元)|
+|rag_top_k|5|5|
+|eval_set |data/eval/lec08_regression.jsonl v1|
+data/eval/lec08_regression.jsonl v1|
+|eval_set_sha| c30b872a05e2|c30b872a05e2|
+|judge|ルール判定（LLM 採点なし）|ルール判定（LLM 採点なし）|
+|git_commit|4407854|cd35f77|
+|git_dirty|False|True|
+|repeat|3|1|
+|model_version| gemini-3.1-flash-lite|gemini-3.5-flash-lite|
+
+
+4. 切り替え先として使えるかを判断し、理由を記載。
+
+gemini-3.1-flash-lite は、3ケース×3回のゲートで、退行ケースの合格率と出典付与率がベースラインと同じ1.00となり、検索エラーも0だった。平均速度もベースラインと同じ2.6秒で、モデル応答回数は2.33から2.00へ減った。そのため、今回のゲートの範囲では切り替え候補として使えると判断できる。ただし、実行中にレート制限が発生し、トークン数やコストのベースライン比較もないため、本番切り替えの可否は追加確認が必要。
+
+
+- 気づき・疑問：
+
+今回の実行では三回実行しても品質がベースラインからほとんど低下しないことが実感できた。試行回数を10回、100回、1000回、10000回と重ねるとどれくらい低下するのか？推移を知ることができたら、業務やビジネスの観点でも有用かもしれない。
+
+
+
+
+
 
 - 取り組んだレベル：基礎 / 実装 / 発展
 - やったこと：
