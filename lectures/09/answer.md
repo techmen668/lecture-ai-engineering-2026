@@ -193,43 +193,43 @@
 「講義資料にない一般論だけは書かず、教材に根拠がない場合は分からないと答えてください」
 「講義内容と一般論を分け、各項目に出典があるか明記してください」
 
-  --- trace ---
-  [question]    講義内容をもとに、社会人のビジネスで有用な点を教材の根拠付きで教えてください
-  [tool call]   keyword_search(query="社会人 ビジネス 有用")
-  [tool return] 5件
-                7d7e74dc 第8回_講義資料       keyword 1.00  本番で見るもの：システム・振る舞い・品質・ビジネスの4層 LLM アプリでは「振 …
-                73ee23a4 第8回 講義資料_予習用 keyword 1.00  本番で見るもの：システム・振る舞い・品質・ビジネスの4層 LLM アプリでは「振 …
-                a1f4419e 第8回 文字起こし資料 keyword 1.00  詳しく話していくんですけども、本番でシステムが本番環境に出た時に見るものってのを …
-                e0d0a09f 第7回 講義・演習資料 keyword 1.00  負荷に合わせて処理能力を増減する 利用者やビジネスの成長に合わせて、構成を段階的 …
-                47c609bc 第7回 講義・演習資料 keyword 1.00  2／5 配置先と構成を選ぶ ① 配置先と段階的な構成 必要になった機能を後から足 …
-  [answer basis] grounded  申告 2 / 採用 2 / 外した 0
-  [citations]   第8回_講義資料 / 第7回 講義・演習資料
-  [answer]      762字  22.6秒  入力 6,105 / 出力 610 トークン
-  [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
-  --- end trace ---
+    --- trace ---
+    [question]    講義内容をもとに、社会人のビジネスで有用な点を教材の根拠付きで教えてください
+    [tool call]   keyword_search(query="社会人 ビジネス 有用")
+    [tool return] 5件
+                  7d7e74dc 第8回_講義資料       keyword 1.00  本番で見るもの：システム・振る舞い・品質・ビジネスの4層 LLM アプリでは「振 …
+                  73ee23a4 第8回 講義資料_予習用 keyword 1.00  本番で見るもの：システム・振る舞い・品質・ビジネスの4層 LLM アプリでは「振 …
+                  a1f4419e 第8回 文字起こし資料 keyword 1.00  詳しく話していくんですけども、本番でシステムが本番環境に出た時に見るものってのを …
+                  e0d0a09f 第7回 講義・演習資料 keyword 1.00  負荷に合わせて処理能力を増減する 利用者やビジネスの成長に合わせて、構成を段階的 …
+                  47c609bc 第7回 講義・演習資料 keyword 1.00  2／5 配置先と構成を選ぶ ① 配置先と段階的な構成 必要になった機能を後から足 …
+    [answer basis] grounded  申告 2 / 採用 2 / 外した 0
+    [citations]   第8回_講義資料 / 第7回 講義・演習資料
+    [answer]      762字  22.6秒  入力 6,105 / 出力 610 トークン
+    [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
+    --- end trace ---
 
-  --- trace ---
-  [question]    講義資料にない一般論だけは書かず、教材に根拠がない場合は分からないと答えてください
-  [answer basis] 申告なし（record_answer_basis が呼ばれていない）
-  [citations]   なし
-  [answer]      89字  6.0秒  入力 909 / 出力 45 トークン
-  [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
-  --- end trace ---
+    --- trace ---
+    [question]    講義資料にない一般論だけは書かず、教材に根拠がない場合は分からないと答えてください
+    [answer basis] 申告なし（record_answer_basis が呼ばれていない）
+    [citations]   なし
+    [answer]      89字  6.0秒  入力 909 / 出力 45 トークン
+    [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
+    --- end trace ---
 
-  --- trace ---
-  [question]    講義内容と一般論を分け、各項目に出典があるか明記してください
-  [tool call]   keyword_search(query="講義")
-  [tool return] 5件
-                12473347 第8回　宿題          keyword 1.00  宿題の提出 演習と同じ lectures/08/answer.md の「宿題」欄 …
-                1c393197 第8回_講義資料       keyword 1.00  Gemini API は、旧モデルへの要求を新モデルへ転送する 提供元の「非推奨 …
-                350df265 第8回_講義資料       keyword 1.00  今日の演習：変更を記録し、品質が落ちる変更をゲートで止め、元に戻す 使う道具と手 …
-                b9cf5c8d 第8回_講義資料       keyword 1.00  今日の4つの問い - 1 何が変わり、何が変わらないか？ - → MLOps か …
-                11e73a3e 第8回_演習資料       keyword 1.00  宿題の提出 演習と同じ lectures/08/answer.md の「宿題」欄 …
-  [answer basis] grounded  申告 1 / 採用 1 / 外した 0
-  [citations]   第8回_講義資料
-  [answer]      294字  3.9秒  入力 6,228 / 出力 248 トークン
-  [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
-  --- end trace ---
+    --- trace ---
+    [question]    講義内容と一般論を分け、各項目に出典があるか明記してください
+    [tool call]   keyword_search(query="講義")
+    [tool return] 5件
+                  12473347 第8回　宿題          keyword 1.00  宿題の提出 演習と同じ lectures/08/answer.md の「宿題」欄 …
+                  1c393197 第8回_講義資料       keyword 1.00  Gemini API は、旧モデルへの要求を新モデルへ転送する 提供元の「非推奨 …
+                  350df265 第8回_講義資料       keyword 1.00  今日の演習：変更を記録し、品質が落ちる変更をゲートで止め、元に戻す 使う道具と手 …
+                  b9cf5c8d 第8回_講義資料       keyword 1.00  今日の4つの問い - 1 何が変わり、何が変わらないか？ - → MLOps か …
+                  11e73a3e 第8回_演習資料       keyword 1.00  宿題の提出 演習と同じ lectures/08/answer.md の「宿題」欄 …
+    [answer basis] grounded  申告 1 / 採用 1 / 外した 0
+    [citations]   第8回_講義資料
+    [answer]      294字  3.9秒  入力 6,228 / 出力 248 トークン
+    [versions]    model=gemini-3.5-flash-lite  prompt=383fb55135f6
+    --- end trace ---
 
 教材の根拠付きで質問した場合、申告2件・採用2件となり、第8回・第7回の資料を引用した。「教材に根拠がない場合は分からない」と明示した場合は検索・根拠申告・引用がなく、一般知識による補足を抑制できる可能性が確認された。「講義内容と一般論を分ける」と明示した場合は、第8回の資料を1件採用し、一般論と講義内容を区別する回答になった。
 
